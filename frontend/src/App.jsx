@@ -48,8 +48,7 @@ export default function App() {
         setSelectedAssetId(json.assets[0].asset_id);
       }
       setError(null);
-    } catch (err) {
-      console.error('Failed to load audit data:', err);
+    } catch {
       setError('Unable to connect to the GhostWatch API. Verify that api.py is running on port 8000.');
     } finally {
       setLoading(false);
@@ -67,7 +66,6 @@ export default function App() {
       if (!res.ok) throw new Error(`HTTP error ${res.status}`);
       await fetchAuditData();
     } catch (err) {
-      console.error('Failed to rerun pipeline:', err);
       alert('Failed to rerun pipeline: ' + err.message);
     } finally {
       setIsRerunning(false);
@@ -199,7 +197,7 @@ export default function App() {
       />
 
       <main className="main-content">
-        <Header meta={data?.meta} />
+        <Header />
 
         <KPICards summary={data?.summary} />
 

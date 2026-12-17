@@ -71,7 +71,7 @@ export default function Sidebar({
         <select
           id="ward-select"
           className="control-field"
-          value={selectedWards[0] || 'ALL'}
+          value={selectedWards.length === allWards.length ? 'ALL' : (selectedWards[0] || 'ALL')}
           onChange={(e) => {
             const val = e.target.value;
             if (val === 'ALL') {

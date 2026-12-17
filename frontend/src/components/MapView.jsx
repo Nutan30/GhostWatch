@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 
 export default function MapView({ filteredAssets, reportsById, typeDisplayMap, allTypes, allWards }) {
   const mapContainerRef = useRef(null);
@@ -86,6 +87,16 @@ export default function MapView({ filteredAssets, reportsById, typeDisplayMap, a
     }
   }, [filteredAssets, reportsById, typeDisplayMap]);
 
+  useEffect(() => {
+    return () => {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+        markersLayerRef.current = null;
+      }
+    };
+  }, []);
+
   return (
     <div>
       <div className="panel">
@@ -147,21 +158,29 @@ export default function MapView({ filteredAssets, reportsById, typeDisplayMap, a
                 </tr>
               </thead>
               <tbody>
-                {allWards.map((w) => {
-                  const wardAssets = filteredAssets.filter((a) => a.location_name.includes(w));
-                  const wardReps = wardAssets.map((a) => reportsById[a.asset_id]).filter(Boolean);
-                  if (wardAssets.length === 0) return null;
-                  return (
-                    <tr key={w}>
-                      <td style={{ fontWeight: 600 }}>{w}</td>
-                      <td>{wardAssets.length}</td>
-                      <td>{wardReps.filter((r) => r.silence_flag).length}</td>
-                      <td style={{ fontWeight: 600 }}>
-                        {wardReps.filter((r) => r.confidence_score >= 0.75).length}
-                      </td>
-                    </tr>
-                  );
-                })}
+                {filteredAssets.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} style={{ color: 'var(--text-secondary)', textAlign: 'center' }}>
+                      No assets match the current filters.
+                    </td>
+                  </tr>
+                ) : (
+                  allWards.map((w) => {
+                    const wardAssets = filteredAssets.filter((a) => a.location_name.includes(w));
+                    const wardReps = wardAssets.map((a) => reportsById[a.asset_id]).filter(Boolean);
+                    if (wardAssets.length === 0) return null;
+                    return (
+                      <tr key={w}>
+                        <td style={{ fontWeight: 600 }}>{w}</td>
+                        <td>{wardAssets.length}</td>
+                        <td>{wardReps.filter((r) => r.silence_flag).length}</td>
+                        <td style={{ fontWeight: 600 }}>
+                          {wardReps.filter((r) => r.confidence_score >= 0.75).length}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>

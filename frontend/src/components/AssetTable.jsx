@@ -102,50 +102,58 @@ export default function AssetTable({ filteredAssets, reportsById, typeDisplayMap
             </tr>
           </thead>
           <tbody>
-            {displayList.map((asset) => {
-              const rep = reportsById[asset.asset_id] || {};
-              const overdue = rep.silence_details?.months_overdue || 0;
-              const displayType = typeDisplayMap[asset.asset_type] || asset.asset_type;
+            {displayList.length === 0 ? (
+              <tr>
+                <td colSpan={10} style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: '20px' }}>
+                  No assets match the current search or filter criteria.
+                </td>
+              </tr>
+            ) : (
+              displayList.map((asset) => {
+                const rep = reportsById[asset.asset_id] || {};
+                const overdue = rep.silence_details?.months_overdue || 0;
+                const displayType = typeDisplayMap[asset.asset_type] || asset.asset_type;
 
-              let statusClass = 'status-monitor';
-              let actionLabel = 'Monitor';
+                let statusClass = 'status-monitor';
+                let actionLabel = 'Monitor';
 
-              if (rep.recommended_action === 'escalate') {
-                statusClass = 'status-escalate';
-                actionLabel = 'Escalate';
-              } else if (rep.recommended_action === 'inspect') {
-                statusClass = 'status-inspect';
-                actionLabel = 'Inspect';
-              }
+                if (rep.recommended_action === 'escalate') {
+                  statusClass = 'status-escalate';
+                  actionLabel = 'Escalate';
+                } else if (rep.recommended_action === 'inspect') {
+                  statusClass = 'status-inspect';
+                  actionLabel = 'Inspect';
+                }
 
-              return (
-                <tr
-                  key={asset.asset_id}
-                  onClick={() => onSelectAsset && onSelectAsset(asset.asset_id)}
-                  style={{ cursor: 'pointer' }}
-                  title="Click to view detailed evidence trail and agent trace"
-                >
-                  <td>
-                    <span className={`status-pill ${statusClass}`}>{actionLabel}</span>
-                  </td>
-                  <td style={{ fontWeight: 600, color: 'var(--accent)' }}>{asset.asset_id}</td>
-                  <td>{displayType}</td>
-                  <td>{asset.location_name}</td>
-                  <td style={{ fontWeight: 600 }}>
-                    {Math.round((rep.confidence_score || 0) * 100)}%
-                  </td>
-                  <td>{overdue > 0 ? `${overdue} mo` : '0 mo'}</td>
-                  <td>{rep.matched_complaints?.length || 0}</td>
-                  <td>{rep.warranty_active ? 'Active' : 'Expired'}</td>
-                  <td style={{ color: 'var(--text-secondary)' }}>{asset.contractor_name}</td>
-                  <td>
-                    <span style={{ color: 'var(--status-normal-text)', fontSize: '0.76rem', fontWeight: 600 }}>
-                      Passed
-                    </span>
-                  </td>
-                </tr>
-              );
-            })}
+                return (
+                  <tr
+                    key={asset.asset_id}
+                    onClick={() => onSelectAsset && onSelectAsset(asset.asset_id)}
+                    style={{ cursor: 'pointer' }}
+                    title="Click to view detailed evidence trail and agent trace"
+                  >
+                    <td>
+                      <span className={`status-pill ${statusClass}`}>{actionLabel}</span>
+                    </td>
+                    <td style={{ fontWeight: 600, color: 'var(--accent)' }}>{asset.asset_id}</td>
+                    <td>{displayType}</td>
+                    <td>{asset.location_name}</td>
+                    <td style={{ fontWeight: 600 }}>
+                      {Math.round((rep.confidence_score || 0) * 100)}%
+                    </td>
+                    <td>{overdue > 0 ? `${overdue} mo` : '0 mo'}</td>
+                    <td>{rep.matched_complaints?.length || 0}</td>
+                    <td>{rep.warranty_active ? 'Active' : 'Expired'}</td>
+                    <td style={{ color: 'var(--text-secondary)' }}>{asset.contractor_name}</td>
+                    <td>
+                      <span style={{ color: 'var(--status-normal-text)', fontSize: '0.76rem', fontWeight: 600 }}>
+                        Passed
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         </table>
       </div>

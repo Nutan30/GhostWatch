@@ -3,10 +3,14 @@ import React, { useState } from 'react';
 export default function EscalationCenter({ escalations, typeDisplayMap }) {
   const [copiedId, setCopiedId] = useState(null);
 
-  const handleCopy = (id, text) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
+  const handleCopy = async (id, text) => {
+    try {
+      await navigator.clipboard?.writeText(text);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
   };
 
   const handleDownload = (id, text) => {
@@ -18,6 +22,7 @@ export default function EscalationCenter({ escalations, typeDisplayMap }) {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   return (
