@@ -46,7 +46,6 @@ export default function Sidebar({
         <div>Deterministic safety guardrails</div>
       </div>
 
-      {/* Filter: Asset Type */}
       <div className="control-group">
         <span className="control-label">Asset Categories</span>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
@@ -63,7 +62,6 @@ export default function Sidebar({
         </div>
       </div>
 
-      {/* Filter: Ward */}
       <div className="control-group">
         <label htmlFor="ward-select" className="control-label">
           Municipal Ward
@@ -90,7 +88,6 @@ export default function Sidebar({
         </select>
       </div>
 
-      {/* Filter: Risk Profile */}
       <div className="control-group">
         <label htmlFor="status-select" className="control-label">
           Risk Profile
@@ -108,7 +105,6 @@ export default function Sidebar({
         </select>
       </div>
 
-      {/* Filter: Confidence Slider */}
       <div className="control-group">
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
           <label htmlFor="conf-slider" className="control-label" style={{ marginBottom: 0 }}>

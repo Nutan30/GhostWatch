@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getConfidenceMeta } from '../App';
 
 export default function EvidenceDrilldown({
   assets,
@@ -60,9 +61,7 @@ export default function EvidenceDrilldown({
         </div>
       </div>
 
-      {/* 4 Quadrants */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '16px', marginBottom: '20px' }}>
-        {/* Quadrant 1 */}
         <div className="panel">
           <h4 className="panel-heading" style={{ fontSize: '0.92rem' }}>
             1. Asset Specifications
@@ -80,7 +79,6 @@ export default function EvidenceDrilldown({
           </div>
         </div>
 
-        {/* Quadrant 2 */}
         <div className="panel">
           <h4 className="panel-heading" style={{ fontSize: '0.92rem' }}>
             2. Maintenance Silence Telemetry
@@ -105,7 +103,6 @@ export default function EvidenceDrilldown({
           </div>
         </div>
 
-        {/* Quadrant 3 */}
         <div className="panel">
           <h4 className="panel-heading" style={{ fontSize: '0.92rem' }}>
             3. Corroborating Citizen Grievances ({crossDetails.length})
@@ -144,7 +141,6 @@ export default function EvidenceDrilldown({
           )}
         </div>
 
-        {/* Quadrant 4 */}
         <div className="panel">
           <h4 className="panel-heading" style={{ fontSize: '0.92rem' }}>
             4. Synthesized Evidence Summary
@@ -155,15 +151,7 @@ export default function EvidenceDrilldown({
           <div style={{ borderTop: '1px solid var(--border)', paddingTop: '10px', fontSize: '0.86rem', lineHeight: '1.8' }}>
             <div>
               <b>Confidence Level:</b>{' '}
-              <span
-                className={`status-pill ${
-                  (rep.confidence_score || 0) >= 0.75
-                    ? 'status-escalate'
-                    : (rep.confidence_score || 0) >= 0.40
-                      ? 'status-inspect'
-                      : 'status-monitor'
-                }`}
-              >
+              <span className={`status-pill ${getConfidenceMeta(rep.confidence_score || 0).pillClass}`}>
                 {Math.round((rep.confidence_score || 0) * 100)}%
               </span>
             </div>
@@ -180,9 +168,8 @@ export default function EvidenceDrilldown({
         </div>
       </div>
 
-      {/* Agent Trace */}
       <div className="panel">
-        <h4 className="panel-heading">Step-by-Step Agentic Reasoning Trace</h4>
+        <h4 className="panel-heading">Step-by-Step Pipeline Execution Trace</h4>
         <p className="panel-description">
           Execution trail generated during evaluation of {selectedAsset.asset_id}.
         </p>

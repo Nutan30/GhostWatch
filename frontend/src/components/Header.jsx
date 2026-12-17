@@ -7,7 +7,6 @@ export default function Header() {
 
   return (
     <div className="landing-wrapper">
-      {/* Landing Hero */}
       <section className="hero-section" aria-label="Introduction">
         <h1 className="hero-title">
           <span style={{ color: 'var(--accent)' }}>GhostWatch</span>: finds public sustainability assets that have silently stopped working
@@ -33,7 +32,6 @@ export default function Header() {
         </div>
       </section>
 
-      {/* Three Short Sections: WHY, WHAT, HOW */}
       <div className="overview-sections">
         <section className="overview-block" aria-label="Why GhostWatch">
           <div className="overview-kicker">Why</div>

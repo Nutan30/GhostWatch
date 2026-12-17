@@ -1,6 +1,23 @@
 import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { CONFIDENCE_HIGH, getConfidenceMeta } from '../App';
+
+function buildMarkerPopup(asset, report, displayType, statusLabel) {
+  return `
+    <div style="font-family: inherit; font-size: 13px; min-width: 190px; color: #18181b;">
+      <div style="font-weight: 700; margin-bottom: 4px; border-bottom: 1px solid #e4e2dd; padding-bottom: 4px;">
+        ${asset.asset_id}
+      </div>
+      <div style="margin-bottom: 2px;"><b>Type:</b> ${displayType}</div>
+      <div style="margin-bottom: 4px;"><b>Location:</b> ${asset.location_name}</div>
+      <div style="margin-bottom: 2px;"><b>Status:</b> ${statusLabel}</div>
+      <div style="margin-bottom: 2px;"><b>Confidence:</b> ${Math.round(report.confidence_score * 100)}%</div>
+      <div style="margin-bottom: 2px;"><b>Action:</b> ${(report.recommended_action || '').toUpperCase()}</div>
+      <div><b>Warranty:</b> ${report.warranty_active ? 'Active' : 'Expired'}</div>
+    </div>
+  `;
+}
 
 export default function MapView({ filteredAssets, reportsById, typeDisplayMap, allTypes, allWards }) {
   const mapContainerRef = useRef(null);
@@ -11,18 +28,12 @@ export default function MapView({ filteredAssets, reportsById, typeDisplayMap, a
     if (!mapContainerRef.current) return;
 
     if (!mapInstanceRef.current) {
-      const map = L.map(mapContainerRef.current, {
-        center: [19.0760, 72.8777],
-        zoom: 11,
-      });
-
-      // CartoDB Positron light neutral tiles
+      const map = L.map(mapContainerRef.current, { center: [19.0760, 72.8777], zoom: 11 });
       L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; OpenStreetMap &copy; CARTO',
         subdomains: 'abcd',
         maxZoom: 19,
       }).addTo(map);
-
       markersLayerRef.current = L.layerGroup().addTo(map);
       mapInstanceRef.current = map;
     }
@@ -33,25 +44,14 @@ export default function MapView({ filteredAssets, reportsById, typeDisplayMap, a
 
     if (filteredAssets.length > 0) {
       const bounds = [];
-
       filteredAssets.forEach((asset) => {
         const rep = reportsById[asset.asset_id];
         if (!rep) return;
 
         const conf = rep.confidence_score || 0;
-        let color = '#15803d'; // green: low confidence (< 40%)
-        let statusLabel = 'Low Risk (Likely Operational)';
-
-        if (conf >= 0.75) {
-          color = '#b91c1c'; // red: high confidence (>= 75%)
-          statusLabel = 'High Confidence (Likely Non-Functional)';
-        } else if (conf >= 0.40) {
-          color = '#d97706'; // amber: medium confidence (40-74%)
-          statusLabel = 'Medium Confidence (Inspection Advised)';
-        }
-
+        const { color, label } = getConfidenceMeta(conf);
         const marker = L.circleMarker([asset.latitude, asset.longitude], {
-          radius: conf >= 0.75 ? 8 : 6,
+          radius: conf >= CONFIDENCE_HIGH ? 8 : 6,
           fillColor: color,
           color: '#ffffff',
           weight: 1.5,
@@ -60,21 +60,7 @@ export default function MapView({ filteredAssets, reportsById, typeDisplayMap, a
         });
 
         const displayType = typeDisplayMap[asset.asset_type] || asset.asset_type;
-        const popupHtml = `
-          <div style="font-family: inherit; font-size: 13px; min-width: 190px; color: #18181b;">
-            <div style="font-weight: 700; margin-bottom: 4px; border-bottom: 1px solid #e4e2dd; padding-bottom: 4px;">
-              ${asset.asset_id}
-            </div>
-            <div style="margin-bottom: 2px;"><b>Type:</b> ${displayType}</div>
-            <div style="margin-bottom: 4px;"><b>Location:</b> ${asset.location_name}</div>
-            <div style="margin-bottom: 2px;"><b>Status:</b> ${statusLabel}</div>
-            <div style="margin-bottom: 2px;"><b>Confidence:</b> ${Math.round(rep.confidence_score * 100)}%</div>
-            <div style="margin-bottom: 2px;"><b>Action:</b> ${(rep.recommended_action || '').toUpperCase()}</div>
-            <div><b>Warranty:</b> ${rep.warranty_active ? 'Active' : 'Expired'}</div>
-          </div>
-        `;
-
-        marker.bindPopup(popupHtml);
+        marker.bindPopup(buildMarkerPopup(asset, rep, displayType, label));
         marker.addTo(markersLayer);
         bounds.push([asset.latitude, asset.longitude]);
       });
@@ -131,7 +117,7 @@ export default function MapView({ filteredAssets, reportsById, typeDisplayMap, a
                       <td>{typeAssets.length}</td>
                       <td>{typeReps.filter((r) => r.silence_flag).length}</td>
                       <td style={{ fontWeight: 600 }}>
-                        {typeReps.filter((r) => r.confidence_score >= 0.75).length}
+                        {typeReps.filter((r) => r.confidence_score >= CONFIDENCE_HIGH).length}
                       </td>
                     </tr>
                   );
@@ -173,7 +159,7 @@ export default function MapView({ filteredAssets, reportsById, typeDisplayMap, a
                         <td>{wardAssets.length}</td>
                         <td>{wardReps.filter((r) => r.silence_flag).length}</td>
                         <td style={{ fontWeight: 600 }}>
-                          {wardReps.filter((r) => r.confidence_score >= 0.75).length}
+                          {wardReps.filter((r) => r.confidence_score >= CONFIDENCE_HIGH).length}
                         </td>
                       </tr>
                     );

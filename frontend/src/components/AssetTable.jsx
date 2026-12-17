@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getConfidenceMeta } from '../App';
 
 export default function AssetTable({ filteredAssets, reportsById, typeDisplayMap, onSelectAsset }) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -120,13 +121,7 @@ export default function AssetTable({ filteredAssets, reportsById, typeDisplayMap
                 const overdue = rep.silence_details?.months_overdue || 0;
                 const displayType = typeDisplayMap[asset.asset_type] || asset.asset_type;
                 const conf = rep.confidence_score || 0;
-
-                let confClass = 'status-monitor';
-                if (conf >= 0.75) {
-                  confClass = 'status-escalate';
-                } else if (conf >= 0.40) {
-                  confClass = 'status-inspect';
-                }
+                const { pillClass } = getConfidenceMeta(conf);
 
                 let actionLabel = 'Monitor';
                 if (rep.recommended_action === 'escalate') {
@@ -147,7 +142,7 @@ export default function AssetTable({ filteredAssets, reportsById, typeDisplayMap
                     <td>{displayType}</td>
                     <td>{asset.location_name}</td>
                     <td>
-                      <span className={`status-pill ${confClass}`}>
+                      <span className={`status-pill ${pillClass}`}>
                         {Math.round(conf * 100)}%
                       </span>
                     </td>

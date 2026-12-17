@@ -9,25 +9,58 @@ import EscalationCenter from './components/EscalationCenter';
 import ResponsibleAI from './components/ResponsibleAI';
 import LegalModal from './components/LegalModal';
 
+export const CONFIDENCE_HIGH = 0.75;
+export const CONFIDENCE_MEDIUM = 0.40;
+
+export function getConfidenceMeta(score = 0) {
+  if (score >= CONFIDENCE_HIGH) {
+    return {
+      color: '#b91c1c',
+      pillClass: 'status-escalate',
+      label: 'High Confidence (Likely Non-Functional)',
+    };
+  }
+  if (score >= CONFIDENCE_MEDIUM) {
+    return {
+      color: '#d97706',
+      pillClass: 'status-inspect',
+      label: 'Medium Confidence (Inspection Advised)',
+    };
+  }
+  return {
+    color: '#15803d',
+    pillClass: 'status-monitor',
+    label: 'Low Risk (Likely Operational)',
+  };
+}
+
+function matchesAssetFilters(asset, report, { selectedTypes, selectedWards, statusFilter, minConfidence }) {
+  if (!report) return false;
+  if (selectedTypes.length > 0 && !selectedTypes.includes(asset.asset_type)) return false;
+
+  const ward = asset.location_name.split(',')[0].trim();
+  if (selectedWards.length > 0 && !selectedWards.includes(ward)) return false;
+  if (report.confidence_score < minConfidence) return false;
+
+  const hasComplaints = Boolean(report.matched_complaints?.length);
+  if (statusFilter === 'High Priority (Escalate)' && report.recommended_action !== 'escalate') return false;
+  if (statusFilter === 'Silence Warning (Overdue Check)' && !(report.silence_flag && !hasComplaints)) return false;
+  if (statusFilter === 'Active / Healthy' && (report.silence_flag || hasComplaints)) return false;
+  return true;
+}
+
 export default function App() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isRerunning, setIsRerunning] = useState(false);
 
-  // Tab State
   const [activeTab, setActiveTab] = useState('map');
-
-  // Filter States
   const [selectedTypes, setSelectedTypes] = useState([]);
   const [selectedWards, setSelectedWards] = useState([]);
   const [statusFilter, setStatusFilter] = useState('All Assets');
   const [minConfidence, setMinConfidence] = useState(0.0);
-
-  // Selected Asset for Evidence Drilldown
   const [selectedAssetId, setSelectedAssetId] = useState(null);
-
-  // Legal Modal State
   const [legalModalType, setLegalModalType] = useState(null);
 
   const fetchAuditData = async () => {
@@ -98,42 +131,8 @@ export default function App() {
 
   const filteredAssets = useMemo(() => {
     if (!data?.assets) return [];
-
-    return data.assets.filter((asset) => {
-      const rep = reportsById[asset.asset_id];
-      if (!rep) return false;
-
-      if (selectedTypes.length > 0 && !selectedTypes.includes(asset.asset_type)) {
-        return false;
-      }
-
-      const ward = asset.location_name.split(',')[0].trim();
-      if (selectedWards.length > 0 && !selectedWards.includes(ward)) {
-        return false;
-      }
-
-      if (rep.confidence_score < minConfidence) {
-        return false;
-      }
-
-      if (statusFilter === 'High Priority (Escalate)' && rep.recommended_action !== 'escalate') {
-        return false;
-      }
-      if (
-        statusFilter === 'Silence Warning (Overdue Check)' &&
-        !(rep.silence_flag && (!rep.matched_complaints || rep.matched_complaints.length === 0))
-      ) {
-        return false;
-      }
-      if (
-        statusFilter === 'Active / Healthy' &&
-        (rep.silence_flag || (rep.matched_complaints && rep.matched_complaints.length > 0))
-      ) {
-        return false;
-      }
-
-      return true;
-    });
+    const filters = { selectedTypes, selectedWards, statusFilter, minConfidence };
+    return data.assets.filter((asset) => matchesAssetFilters(asset, reportsById[asset.asset_id], filters));
   }, [data?.assets, reportsById, selectedTypes, selectedWards, statusFilter, minConfidence]);
 
   const handleSelectAssetFromTable = (assetId) => {
@@ -199,7 +198,6 @@ export default function App() {
 
               <KPICards summary={data?.summary} />
 
-              {/* Tab Navigation */}
               <nav className="tab-navigation" aria-label="Dashboard sections">
                 <button
                   type="button"
@@ -242,7 +240,6 @@ export default function App() {
                 </button>
               </nav>
 
-              {/* Tab Content */}
               {activeTab === 'map' && (
                 <MapView
                   filteredAssets={filteredAssets}
@@ -285,7 +282,6 @@ export default function App() {
           </div>
         )}
 
-        {/* Attribution & Responsible AI Footer */}
         <footer className="legal-footer">
           <div>
             <div className="footer-primary">
@@ -313,7 +309,6 @@ export default function App() {
           </div>
         </footer>
 
-        {/* Legal Modal */}
         <LegalModal
           type={legalModalType}
           onClose={() => setLegalModalType(null)}
