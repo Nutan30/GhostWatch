@@ -77,17 +77,17 @@ export default function ResponsibleAI() {
 +--------------------------------+--------------------------------+
                                  |
 +--------------------------------v--------------------------------+
-|                       Agent Orchestrator                        |
-|                    (LangGraph State Machine)                    |
+|                      Pipeline Orchestrator                      |
+|                  (Sequential 6-Step Evaluation)                 |
 |                                                                 |
 | load_asset_registry -> retrieve_signals -> silence_scorer ->    |
 | cross_reference_classifier -> generate_flag_report ->           |
-| guardrails (hedge and PII check) -> escalate                    |
+| guardrails (hedge, PII, ID check) -> escalate                   |
 +--------+---------------+---------------+----------------+-------+
          |               |               |                |
 +--------v-------+ +-----v---------+ +---v----------+ +---v-------+
-| Asset Registry | | RAG Vector    | | IBM Granite  | | Granite   |
-| Database (CSV) | | Store (Cosine)| | Instruct LLM | | Guardian  |
+| Asset Registry | | RAG Vector    | | Template or  | | Regex &   |
+| Database (CSV) | | Store (Chroma)| | Granite LLM  | | ID Guard  |
 +----------------+ +---------------+ +--------------+ +-----------+`}
         </pre>
       </div>

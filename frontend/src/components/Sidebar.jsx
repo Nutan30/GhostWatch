@@ -41,8 +41,8 @@ export default function Sidebar({
         <div style={{ fontWeight: 600, color: 'var(--text-main)', marginBottom: '2px' }}>
           {meta?.ibm_credentials_available ? 'IBM watsonx Active' : 'Resilient Prototype Engine'}
         </div>
-        <div>LangGraph state orchestrator</div>
-        <div>In-memory vector retrieval</div>
+        <div>Sequential 6-step pipeline</div>
+        <div>ChromaDB / TF-IDF vector RAG</div>
         <div>Deterministic safety guardrails</div>
       </div>
 
