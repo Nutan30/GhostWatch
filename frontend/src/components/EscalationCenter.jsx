@@ -42,7 +42,7 @@ export default function EscalationCenter({ escalations, typeDisplayMap }) {
             const isContractor = esc.responsible_party.includes('Contractor');
 
             return (
-              <div key={esc.asset_id} className="panel" style={{ borderLeft: '4px solid #b91c1c' }}>
+              <div key={esc.asset_id} className="panel" style={{ borderLeft: '4px solid var(--accent)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px', flexWrap: 'wrap', gap: '10px' }}>
                   <div>
                     <h4 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-main)' }}>

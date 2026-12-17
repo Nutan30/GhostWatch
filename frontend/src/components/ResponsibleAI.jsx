@@ -24,19 +24,19 @@ export default function ResponsibleAI() {
         </div>
 
         <div className="panel">
-          <h4 className="panel-heading" style={{ fontSize: '0.95rem', color: 'var(--status-warning-text)' }}>
+          <h4 className="panel-heading" style={{ fontSize: '0.96rem', color: 'var(--accent)' }}>
             2. Strictly Hedged Output Language
           </h4>
-          <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: '1.6', marginBottom: '8px' }}>
-            <b>Problem:</b> Unhedged assertions declaring an asset broken before physical inspection risk premature contractor penalties and legal disputes.
+          <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: '1.6', marginBottom: '8px' }}>
+            <b>Problem:</b> Unhedged assertions declaring an asset definitely non-functional before physical inspection risk premature contractor penalties and legal disputes.
           </p>
-          <p style={{ fontSize: '0.84rem', color: 'var(--text-main)', lineHeight: '1.6' }}>
-            <b>Methodology:</b> Automated safety guardrails verify that all outputs use probabilistic framing, such as probable operational failure, and cite specific complaint records.
+          <p style={{ fontSize: '0.88rem', color: 'var(--text-main)', lineHeight: '1.6' }}>
+            <b>Methodology:</b> Automated safety guardrails verify that all outputs use probabilistic framing, such as &ldquo;likely non-functional&rdquo; or &ldquo;probable operational failure,&rdquo; and cite specific complaint records.
           </p>
         </div>
 
         <div className="panel">
-          <h4 className="panel-heading" style={{ fontSize: '0.95rem', color: 'var(--status-normal-text)' }}>
+          <h4 className="panel-heading" style={{ fontSize: '0.96rem', color: 'var(--accent)' }}>
             3. Privacy Preservation and PII Redaction
           </h4>
           <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: '1.6', marginBottom: '8px' }}>
@@ -48,7 +48,7 @@ export default function ResponsibleAI() {
         </div>
 
         <div className="panel">
-          <h4 className="panel-heading" style={{ fontSize: '0.95rem', color: 'var(--text-main)' }}>
+          <h4 className="panel-heading" style={{ fontSize: '0.96rem', color: 'var(--accent)' }}>
             4. Transparency and Auditable Traces
           </h4>
           <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: '1.6', marginBottom: '8px' }}>

@@ -141,153 +141,159 @@ export default function App() {
     setActiveTab('evidence');
   };
 
-  if (loading && !data) {
-    return (
-      <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-canvas)', padding: '24px' }}>
-        <div style={{ width: '100%', maxWidth: '480px', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: '4px', padding: '24px' }}>
-          <div style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text-main)', marginBottom: '8px' }}>
-            Loading GhostWatch Audit Data
-          </div>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.84rem', marginBottom: '16px' }}>
-            Evaluating municipal asset maintenance records and citizen grievance signals.
-          </p>
-          <div style={{ height: '4px', width: '100%', background: 'var(--bg-subtle)', borderRadius: '2px', overflow: 'hidden' }}>
-            <div style={{ height: '100%', width: '45%', background: 'var(--accent)' }} />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (error && !data) {
-    return (
-      <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-canvas)', padding: '24px' }}>
-        <div className="panel" style={{ maxWidth: '480px', borderLeft: '4px solid #b91c1c' }}>
-          <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#b91c1c', marginBottom: '6px' }}>
-            Connection Required
-          </h3>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.84rem', marginBottom: '16px' }}>
-            {error}
-          </p>
-          <button type="button" className="btn btn-accent" onClick={fetchAuditData}>
-            Retry Request
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="app-container">
-      <Sidebar
-        allTypes={allTypes}
-        typeDisplayMap={typeDisplayMap}
-        selectedTypes={selectedTypes}
-        setSelectedTypes={setSelectedTypes}
-        allWards={allWards}
-        selectedWards={selectedWards}
-        setSelectedWards={setSelectedWards}
-        statusFilter={statusFilter}
-        setStatusFilter={setStatusFilter}
-        minConfidence={minConfidence}
-        setMinConfidence={setMinConfidence}
-        onRerun={handleRerun}
-        isRerunning={isRerunning}
-        meta={data?.meta}
-      />
+    <div>
+      <Header />
 
-      <main className="main-content">
-        <Header />
+      <div id="dashboard" className="dashboard-shell">
+        {loading && !data ? (
+          <div className="panel" style={{ padding: '32px', textAlign: 'center' }}>
+            <h2 className="dashboard-title" style={{ marginBottom: '6px' }}>
+              Loading Audit Dashboard
+            </h2>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.94rem', marginBottom: '16px' }}>
+              Evaluating maintenance schedules and citizen grievance records across municipal assets...
+            </p>
+            <div style={{ height: '5px', maxWidth: '360px', margin: '0 auto', background: 'var(--bg-subtle)', borderRadius: '3px', overflow: 'hidden' }}>
+              <div style={{ height: '100%', width: '48%', background: 'var(--accent)' }} />
+            </div>
+          </div>
+        ) : error && !data ? (
+          <div className="panel" style={{ borderLeft: '4px solid var(--accent)', padding: '24px' }}>
+            <h2 className="dashboard-title" style={{ marginBottom: '6px' }}>
+              Dashboard Waiting for API Connection
+            </h2>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.94rem', marginBottom: '16px' }}>
+              {error}
+            </p>
+            <button type="button" className="btn btn-accent" onClick={fetchAuditData}>
+              Retry Connection
+            </button>
+          </div>
+        ) : (
+          <div className="app-container">
+            <Sidebar
+              allTypes={allTypes}
+              typeDisplayMap={typeDisplayMap}
+              selectedTypes={selectedTypes}
+              setSelectedTypes={setSelectedTypes}
+              allWards={allWards}
+              selectedWards={selectedWards}
+              setSelectedWards={setSelectedWards}
+              statusFilter={statusFilter}
+              setStatusFilter={setStatusFilter}
+              minConfidence={minConfidence}
+              setMinConfidence={setMinConfidence}
+              onRerun={handleRerun}
+              isRerunning={isRerunning}
+              meta={data?.meta}
+            />
 
-        <KPICards summary={data?.summary} />
+            <main className="main-content">
+              <div className="page-header">
+                <h2 className="dashboard-title">Infrastructure Audit Dashboard</h2>
+                <p className="dashboard-description">
+                  Inspect confidence-scored municipal assets, ward map clusters, evidence trails, and inspection notices.
+                </p>
+              </div>
 
-        {/* Tab Navigation */}
-        <nav className="tab-navigation" aria-label="Dashboard sections">
-          <button
-            type="button"
-            className={`tab-link ${activeTab === 'map' ? 'active' : ''}`}
-            onClick={() => setActiveTab('map')}
-          >
-            Overview and Map
-          </button>
+              <KPICards summary={data?.summary} />
 
-          <button
-            type="button"
-            className={`tab-link ${activeTab === 'table' ? 'active' : ''}`}
-            onClick={() => setActiveTab('table')}
-          >
-            Asset Registry ({filteredAssets.length})
-          </button>
+              {/* Tab Navigation */}
+              <nav className="tab-navigation" aria-label="Dashboard sections">
+                <button
+                  type="button"
+                  className={`tab-link ${activeTab === 'map' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('map')}
+                >
+                  Overview and Map
+                </button>
 
-          <button
-            type="button"
-            className={`tab-link ${activeTab === 'evidence' ? 'active' : ''}`}
-            onClick={() => setActiveTab('evidence')}
-          >
-            Evidence Trail
-          </button>
+                <button
+                  type="button"
+                  className={`tab-link ${activeTab === 'table' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('table')}
+                >
+                  Asset Registry ({filteredAssets.length})
+                </button>
 
-          <button
-            type="button"
-            className={`tab-link ${activeTab === 'escalation' ? 'active' : ''}`}
-            onClick={() => setActiveTab('escalation')}
-          >
-            Escalation Notices ({data?.escalations?.length || 0})
-          </button>
+                <button
+                  type="button"
+                  className={`tab-link ${activeTab === 'evidence' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('evidence')}
+                >
+                  Evidence Trail
+                </button>
 
-          <button
-            type="button"
-            className={`tab-link ${activeTab === 'safety' ? 'active' : ''}`}
-            onClick={() => setActiveTab('safety')}
-          >
-            Responsible AI and Methodology
-          </button>
-        </nav>
+                <button
+                  type="button"
+                  className={`tab-link ${activeTab === 'escalation' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('escalation')}
+                >
+                  Escalation Notices ({data?.escalations?.length || 0})
+                </button>
 
-        {/* Tab Content */}
-        {activeTab === 'map' && (
-          <MapView
-            filteredAssets={filteredAssets}
-            reportsById={reportsById}
-            typeDisplayMap={typeDisplayMap}
-            allTypes={allTypes}
-            allWards={allWards}
-          />
+                <button
+                  type="button"
+                  className={`tab-link ${activeTab === 'safety' ? 'active' : ''}`}
+                  onClick={() => setActiveTab('safety')}
+                >
+                  Responsible AI and Methodology
+                </button>
+              </nav>
+
+              {/* Tab Content */}
+              {activeTab === 'map' && (
+                <MapView
+                  filteredAssets={filteredAssets}
+                  reportsById={reportsById}
+                  typeDisplayMap={typeDisplayMap}
+                  allTypes={allTypes}
+                  allWards={allWards}
+                />
+              )}
+
+              {activeTab === 'table' && (
+                <AssetTable
+                  filteredAssets={filteredAssets}
+                  reportsById={reportsById}
+                  typeDisplayMap={typeDisplayMap}
+                  onSelectAsset={handleSelectAssetFromTable}
+                />
+              )}
+
+              {activeTab === 'evidence' && (
+                <EvidenceDrilldown
+                  assets={data?.assets || []}
+                  reportsById={reportsById}
+                  tracesById={tracesById}
+                  typeDisplayMap={typeDisplayMap}
+                  selectedAssetId={selectedAssetId}
+                  setSelectedAssetId={setSelectedAssetId}
+                />
+              )}
+
+              {activeTab === 'escalation' && (
+                <EscalationCenter
+                  escalations={data?.escalations || []}
+                  typeDisplayMap={typeDisplayMap}
+                />
+              )}
+
+              {activeTab === 'safety' && <ResponsibleAI />}
+            </main>
+          </div>
         )}
 
-        {activeTab === 'table' && (
-          <AssetTable
-            filteredAssets={filteredAssets}
-            reportsById={reportsById}
-            typeDisplayMap={typeDisplayMap}
-            onSelectAsset={handleSelectAssetFromTable}
-          />
-        )}
-
-        {activeTab === 'evidence' && (
-          <EvidenceDrilldown
-            assets={data?.assets || []}
-            reportsById={reportsById}
-            tracesById={tracesById}
-            typeDisplayMap={typeDisplayMap}
-            selectedAssetId={selectedAssetId}
-            setSelectedAssetId={setSelectedAssetId}
-          />
-        )}
-
-        {activeTab === 'escalation' && (
-          <EscalationCenter
-            escalations={data?.escalations || []}
-            typeDisplayMap={typeDisplayMap}
-          />
-        )}
-
-        {activeTab === 'safety' && <ResponsibleAI />}
-
-        {/* Legal Footer */}
+        {/* Attribution & Responsible AI Footer */}
         <footer className="legal-footer">
           <div>
-            GhostWatch Municipal Infrastructure Screening Engine. Synthetic evaluation dataset.
+            <div className="footer-primary">
+              Built for the 1M1B AI for Sustainability Internship (IBM SkillsBuild &amp; AICTE) | SDG 11
+            </div>
+            <div className="footer-rai-note">
+              Responsible AI: all flags use strictly hedged language (&ldquo;likely non-functional&rdquo;), citizen personal data is redacted before indexing, and verifiable evidence is shown for every flag.
+            </div>
           </div>
           <div className="legal-links">
             <button
@@ -312,7 +318,7 @@ export default function App() {
           type={legalModalType}
           onClose={() => setLegalModalType(null)}
         />
-      </main>
+      </div>
     </div>
   );
 }

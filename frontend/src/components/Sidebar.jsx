@@ -140,9 +140,6 @@ export default function Sidebar({
         >
           {isRerunning ? 'Evaluating...' : 'Re-run Agent Audit'}
         </button>
-        <div style={{ marginTop: '10px', textAlign: 'center', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-          Simulated dataset based on municipal infrastructure guidelines
-        </div>
       </div>
     </aside>
   );

@@ -12,9 +12,7 @@ export default function KPICards({ summary }) {
       </div>
 
       <div className="metric-box">
-        <div className="metric-number" style={{ color: 'var(--status-warning-text)' }}>
-          {summary.silence_flags || 0}
-        </div>
+        <div className="metric-number">{summary.silence_flags || 0}</div>
         <div className="metric-label">Maintenance Overdue</div>
         <div className="metric-note">Exceeding service schedule</div>
       </div>
@@ -31,14 +29,12 @@ export default function KPICards({ summary }) {
         <div className="metric-number" style={{ color: 'var(--status-alert-text)' }}>
           {summary.high_confidence_flags || 0}
         </div>
-        <div className="metric-label">High-Priority Flags</div>
-        <div className="metric-note">Confidence 75% or higher</div>
+        <div className="metric-label">High-Confidence Flags</div>
+        <div className="metric-note">75%+ confidence (likely non-functional)</div>
       </div>
 
       <div className="metric-box">
-        <div className="metric-number" style={{ color: 'var(--status-normal-text)' }}>
-          {summary.warranty_active_flags || 0}
-        </div>
+        <div className="metric-number">{summary.warranty_active_flags || 0}</div>
         <div className="metric-label">Active Warranties</div>
         <div className="metric-note">Contractor AMC liability applies</div>
       </div>

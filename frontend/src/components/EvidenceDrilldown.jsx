@@ -91,14 +91,14 @@ export default function EvidenceDrilldown({
             <div><b>Months Without Service:</b> {sil.months_since_last_activity || 0} months</div>
             <div>
               <b>Overdue Duration:</b>{' '}
-              <span style={{ color: overdueVal > 0 ? 'var(--status-alert-text)' : 'var(--status-normal-text)', fontWeight: 600 }}>
+              <span style={{ fontWeight: 600 }}>
                 {overdueVal} months
               </span>
             </div>
             <div><b>Normalized Silence Score:</b> {sil.silence_score || 0} / 1.0</div>
             <div>
               <b>Silence Threshold:</b>{' '}
-              <span style={{ color: rep.silence_flag ? 'var(--status-alert-text)' : 'var(--status-normal-text)', fontWeight: 600 }}>
+              <span style={{ fontWeight: 600 }}>
                 {rep.silence_flag ? 'Threshold Exceeded' : 'Within Schedule'}
               </span>
             </div>
@@ -152,16 +152,27 @@ export default function EvidenceDrilldown({
           <p style={{ fontSize: '0.84rem', lineHeight: '1.6', color: 'var(--text-main)', marginTop: '8px', marginBottom: '12px' }}>
             {rep.evidence_summary}
           </p>
-          <div style={{ borderTop: '1px solid var(--border)', paddingTop: '10px', fontSize: '0.84rem', lineHeight: '1.8' }}>
+          <div style={{ borderTop: '1px solid var(--border)', paddingTop: '10px', fontSize: '0.86rem', lineHeight: '1.8' }}>
             <div>
-              <b>Confidence Level:</b> {Math.round((rep.confidence_score || 0) * 100)}%
+              <b>Confidence Level:</b>{' '}
+              <span
+                className={`status-pill ${
+                  (rep.confidence_score || 0) >= 0.75
+                    ? 'status-escalate'
+                    : (rep.confidence_score || 0) >= 0.40
+                      ? 'status-inspect'
+                      : 'status-monitor'
+                }`}
+              >
+                {Math.round((rep.confidence_score || 0) * 100)}%
+              </span>
             </div>
             <div>
               <b>Action Determination:</b> {(rep.recommended_action || '').toUpperCase()}
             </div>
             <div>
               <b>Safety Screen:</b>{' '}
-              <span style={{ color: 'var(--status-normal-text)', fontWeight: 600 }}>
+              <span style={{ color: 'var(--accent)', fontWeight: 600 }}>
                 {rep.output_language_hedge_check ? 'Verified (Hedged Language Enforced)' : 'Pending'}
               </span>
             </div>

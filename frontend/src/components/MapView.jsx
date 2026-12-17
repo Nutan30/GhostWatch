@@ -38,22 +38,20 @@ export default function MapView({ filteredAssets, reportsById, typeDisplayMap, a
         const rep = reportsById[asset.asset_id];
         if (!rep) return;
 
-        const isEscalate = rep.confidence_score >= 0.75 || (rep.silence_flag && rep.matched_complaints?.length > 0);
-        const isSilenceOnly = rep.silence_flag && (!rep.matched_complaints || rep.matched_complaints.length === 0);
+        const conf = rep.confidence_score || 0;
+        let color = '#15803d'; // green: low confidence (< 40%)
+        let statusLabel = 'Low Risk (Likely Operational)';
 
-        let color = '#15803d'; // green
-        let statusLabel = 'Operational';
-
-        if (isEscalate) {
-          color = '#b91c1c'; // red
-          statusLabel = 'Escalation Recommended';
-        } else if (isSilenceOnly) {
-          color = '#d97706'; // amber
-          statusLabel = 'Maintenance Overdue';
+        if (conf >= 0.75) {
+          color = '#b91c1c'; // red: high confidence (>= 75%)
+          statusLabel = 'High Confidence (Likely Non-Functional)';
+        } else if (conf >= 0.40) {
+          color = '#d97706'; // amber: medium confidence (40-74%)
+          statusLabel = 'Medium Confidence (Inspection Advised)';
         }
 
         const marker = L.circleMarker([asset.latitude, asset.longitude], {
-          radius: isEscalate ? 8 : 6,
+          radius: conf >= 0.75 ? 8 : 6,
           fillColor: color,
           color: '#ffffff',
           weight: 1.5,
@@ -102,8 +100,8 @@ export default function MapView({ filteredAssets, reportsById, typeDisplayMap, a
       <div className="panel">
         <h3 className="panel-heading">Geographic Asset Distribution</h3>
         <p className="panel-description">
-          Spatial distribution of audited public sustainability assets across wards. Marker color indicates operational health.
-          Green: Operational | Amber: Maintenance Overdue | Red: Corroborated Failure Flag.
+          Spatial distribution of audited public sustainability assets colored by flag confidence.
+          Green: Low (&lt;40%) | Amber: Medium (40–74%) | Red: High (75%+, likely non-functional).
         </p>
         <div ref={mapContainerRef} className="map-container" />
       </div>
